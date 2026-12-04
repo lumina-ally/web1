@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html data-page-node-id="gN6v1QkLpnQ1MbGaufIX0Y" lang="zh-CN">
+<head data-page-node-id="uQSuskmqoZq7iR0doDMFpw">
+<script data-page-node-id="YNqRPCtYu8JBWiJMGyesbA" src="/page/page_comm/inject.js"></script>
+<meta data-page-node-id="4C2SQRFPsnSn3U3Ex1ywQs" charset="UTF-8">
+<meta data-page-node-id="qyjdGJu1ftnqvQoE4bIknj" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+<title data-page-node-id="oISZcV7L7achKuUf1auSxQ" data-pnid-children="OAwEROPsydgZgdtW2RB3Jv">钱搭子 · 大学生记账省钱搭子</title>
+<style data-page-node-id="HMFeBfDwv1suNENtiLtc22" data-pnid-children="WOEb0DR9qJl301NXvoB2Bl">
+  :root{
+    --bg:#fff8e1; --card:#fffdf6; --ink:#2b2118; --ink2:#8a7a63; --line:#eadfc4;
+    --pri:#ff8a3d; --pri2:#ffc93d; --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444;
+    --radius:18px; --bd:2.5px solid #2b2118; --shadow:4px 4px 0 rgba(43,33,24,.85);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{margin:0; color:var(--ink);
+    background:#fff8e1; background-image:radial-gradient(#f0dfae 1.2px, transparent 1.2px); background-size:18px 18px;
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; font-size:15px;}
+  #app{max-width:430px; margin:0 auto; min-height:100vh; position:relative; padding-bottom:76px;}
+  .page{display:none; padding:14px 14px 20px;}
+  .page.active{display:block; animation:fade .18s ease}
+  @keyframes fade{from{opacity:.3; transform:translateY(4px)} to{opacity:1; transform:none}}
+  .card{background:var(--card); border:var(--bd); border-radius:var(--radius); box-shadow:var(--shadow); padding:16px; margin-bottom:12px;}
+  h3{margin:0 0 10px; font-size:15px}
+  .muted{color:var(--ink2); font-size:12px}
+  .row{display:flex; align-items:center; justify-content:space-between}
+
+  /* ===== 顶部预算总览 ===== */
+  .hero{background:linear-gradient(135deg,#ffd93d,#ffb648); color:#2b2118; border:var(--bd);
+    padding:18px 18px 14px; margin-bottom:12px; box-shadow:6px 6px 0 rgba(43,33,24,.85);}
+  .hero .bal{font-size:34px; font-weight:700; letter-spacing:.5px}
+  .hero .label{font-size:12px; opacity:.75}
+  .bar{height:10px; background:rgba(43,33,24,.14); border-radius:99px; overflow:hidden; margin-top:10px}
+  .bar i{display:block; height:100%; background:#2b2118; border-radius:99px; transition:width .4s}
+  .hero .meta{display:flex; justify-content:space-between; margin-top:10px; font-size:12px; opacity:.9}
+  .tag{padding:2px 10px; border-radius:99px; font-size:12px; font-weight:600}
+  .tag.safe{background:#2b2118; color:#ffd93d}
+  .tag.warn{background:#fff3d6; color:#9a6b00}
+  .tag.bad{background:#ffd9d9; color:#a30f0f}
+
+  /* ===== 记账 ===== */
+  .amt-input{font-size:44px; font-weight:700; text-align:center; width:100%; border:none; outline:none;
+    color:var(--ink); background:transparent; caret-color:var(--pri)}
+  .amt-wrap{text-align:center; padding:6px 0 2px}
+  .amt-wrap .yuan{font-size:22px; color:var(--ink2); margin-right:4px}
+  .quick{display:flex; gap:8px; justify-content:center; margin:8px 0 4px}
+  .quick button{border:2px solid #2b2118; background:#fff1bf; color:#a3560b; font-weight:700; padding:7px 14px; border-radius:99px; font-size:13px; cursor:pointer; box-shadow:2px 2px 0 rgba(43,33,24,.85)}
+  .quick button:active{background:#ffe9a8; transform:translate(1px,1px); box-shadow:1px 1px 0 rgba(43,33,24,.85)}
+  .cat-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:6px}
+  .cat{background:#fffdf6; border:2px solid var(--line); border-radius:14px; padding:10px 4px 8px; text-align:center; cursor:pointer; transition:.15s}
+  .cat .ico{font-size:22px}
+  .cat .nm{font-size:11px; color:var(--ink2); margin-top:3px}
+  .cat.on{border-color:#ff8a3d; background:#fff1bf; box-shadow:2px 2px 0 rgba(43,33,24,.35)}
+  .cat.on .nm{color:var(--pri); font-weight:600}
+  .note-in{width:100%; border:1.5px solid var(--line); border-radius:12px; padding:10px 12px; font-size:14px; outline:none; margin-top:10px}
+  .note-in:focus{border-color:var(--pri)}
+  .save-btn{width:100%; color:#2b2118; font-size:16px; font-weight:800; padding:14px;
+    border-radius:14px; margin-top:12px; cursor:pointer; border:var(--bd);
+    background:linear-gradient(135deg,#ffd93d,#ffb648); box-shadow:0 5px 0 #2b2118}
+  .save-btn:active{transform:translateY(3px); box-shadow:0 2px 0 #2b2118}
+
+  /* ===== 明细 ===== */
+  .day-head{display:flex; justify-content:space-between; font-size:12px; color:var(--ink2); padding:8px 4px 4px}
+  .txn{display:flex; align-items:center; gap:10px; padding:11px 4px; border-bottom:1px solid var(--line)}
+  .txn:last-child{border-bottom:none}
+  .txn .ico{width:36px; height:36px; border-radius:12px; background:#f0f1ff; display:flex; align-items:center; justify-content:center; font-size:18px}
+  .txn .mid{flex:1}
+  .txn .note{font-size:14px}
+  .txn .catname{font-size:11px; color:var(--ink2)}
+  .txn .val{font-weight:700}
+  .txn .del{border:none; background:none; color:#c3c6d4; font-size:16px; cursor:pointer; padding:4px}
+  .txn .del:hover{color:var(--bad)}
+  .empty{text-align:center; color:var(--ink2); padding:40px 0; font-size:13px}
+
+  /* ===== 分析 ===== */
+  .donut-wrap{display:flex; align-items:center; gap:16px}
+  .legend{flex:1; font-size:12px}
+  .legend .li{display:flex; justify-content:space-between; padding:3px 0}
+  .dot{display:inline-block; width:8px; height:8px; border-radius:99px; margin-right:6px}
+  .over-item{display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px dashed var(--line)}
+  .over-item:last-child{border:none}
+  .badge{font-size:11px; font-weight:700; padding:2px 8px; border-radius:99px}
+  .badge.bad{background:#fde8e8; color:var(--bad)}
+  .badge.ok{background:#e3f7ef; color:#0a8f5f}
+  .health-row{display:flex; gap:10px; margin-bottom:12px}
+  .health{flex:1; text-align:center; padding:12px 6px; background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow)}
+  .health .num{font-size:20px; font-weight:700}
+  .health .lb{font-size:11px; color:var(--ink2); margin-top:2px}
+  .alert-box{background:#fff7e8; border:1px solid #ffe3ad; border-radius:14px; padding:12px 14px; margin-bottom:12px; font-size:13px; color:#8a5b00}
+  .alert-box b{color:#a36500}
+
+  /* ===== 规划 ===== */
+  .tip{display:flex; gap:10px; padding:11px 0; border-bottom:1px dashed var(--line); font-size:13px}
+  .tip:last-child{border:none}
+  .tip .em{font-size:20px}
+  .plan-table{width:100%; font-size:13px; border-collapse:collapse}
+  .plan-table td{padding:7px 2px; border-bottom:1px solid var(--line)}
+  .plan-table td:last-child{text-align:right; font-weight:700}
+  .plan-table th{font-size:11px; color:var(--ink2); font-weight:600; text-align:left; padding:0 2px 6px; border-bottom:1.5px solid var(--line)}
+  .plan-table th:last-child{text-align:right}
+  .plan-in{width:74px; border:1.5px solid var(--line); border-radius:8px; padding:5px 6px; font-size:13px; font-weight:700; text-align:right; outline:none; background:#fffdf6; color:var(--ink)}
+  .plan-in:focus{border-color:var(--pri)}
+  .plan-total{display:flex; justify-content:space-between; align-items:center; margin-top:10px; padding:10px 12px; background:#e3f7ef; border-radius:10px; font-size:13px}
+  .plan-total b{font-size:16px; color:#0a8f5f}
+  .plan-total.over{background:#fdecec}
+  .plan-total.over b{color:var(--bad)}
+  .plan-btns{display:flex; gap:10px; margin-top:12px}
+  .plan-btns button{flex:1}
+  .apply-btn{width:100%; border:var(--bd); color:#fff; font-size:14px; font-weight:700; padding:12px; border-radius:12px; margin-top:12px;
+    background:linear-gradient(135deg,#0ea5a0,#10b981); cursor:pointer; box-shadow:0 4px 0 rgba(43,33,24,.85)}
+  .plan-btns .recmd-btn{width:100%; border:var(--bd); color:#2b2118; font-size:14px; font-weight:700; padding:12px; border-radius:12px; margin-top:12px;
+    background:linear-gradient(135deg,#ffd93d,#ffb648); cursor:pointer; box-shadow:0 4px 0 rgba(43,33,24,.85)}
+  .widget-mock{background:linear-gradient(135deg,#1f2333,#3a3f5c); color:#fff; border-radius:20px; padding:16px; margin-top:4px}
+  .widget-mock .wm-head{display:flex; justify-content:space-between; align-items:center; font-size:12px; opacity:.8}
+  .widget-mock .wm-bal{font-size:26px; font-weight:700; margin-top:6px}
+  .widget-mock .wm-row{display:flex; justify-content:space-between; margin-top:10px; font-size:12px}
+  .widget-mock .wm-bar{height:6px; background:rgba(255,255,255,.2); border-radius:99px; margin-top:8px; overflow:hidden}
+  .widget-mock .wm-bar i{display:block; height:100%; background:#7ee2b8; border-radius:99px}
+
+  /* ===== 底部导航 ===== */
+  .tabbar{position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:430px;
+    background:rgba(255,253,246,.97); backdrop-filter:blur(8px); border-top:2.5px solid #2b2118;
+    display:flex; padding:6px 0 10px; z-index:50}
+  .tab{flex:1; text-align:center; font-size:11px; color:var(--ink2); cursor:pointer; padding-top:2px}
+  .tab .t-ico{font-size:20px; display:block}
+  .tab.on{color:var(--pri); font-weight:600}
+
+  /* ===== 拦截弹窗 ===== */
+  .mask{position:fixed; inset:0; background:rgba(20,22,40,.55); display:none; align-items:center; justify-content:center; z-index:100; padding:24px}
+  .mask.show{display:flex; animation:fade .18s}
+  .intercept{background:#fffdf6; border:var(--bd); border-radius:20px; width:100%; max-width:340px; padding:22px; text-align:center; box-shadow:8px 8px 0 rgba(43,33,24,.35)}
+  .intercept .sig{font-size:38px}
+  .intercept h2{margin:8px 0 4px; font-size:17px}
+  .intercept .desc{font-size:13px; color:var(--ink2); line-height:1.7}
+  .intercept .stat{background:#f6f7fc; border-radius:12px; padding:10px; margin:12px 0; font-size:12px; color:var(--ink2); line-height:1.8}
+  .intercept .stat b{color:var(--bad); font-size:14px}
+  .cd{font-size:26px; font-weight:700; color:var(--warn); margin:4px 0}
+  .reason{width:100%; border:1.5px solid var(--line); border-radius:12px; padding:10px; font-size:13px; outline:none; margin:6px 0 12px}
+  .reason:focus{border-color:var(--pri)}
+  .ibtns{display:flex; gap:10px}
+  .ibtns button{flex:1; border:none; padding:12px; border-radius:12px; font-size:14px; font-weight:700; cursor:pointer}
+  .btn-cancel{background:#f0f1f6; color:var(--ink2)}
+  .btn-pass{background:linear-gradient(135deg,var(--pri),var(--pri2)); color:#fff}
+  .btn-pass:disabled{opacity:.45; cursor:not-allowed}
+  .btn-giveup{background:#fdecec; color:var(--bad)}
+
+  /* toast & 设置 */
+  #toast{position:fixed; top:18px; left:50%; transform:translateX(-50%) translateY(-80px); background:#1f2333; color:#fff;
+    padding:10px 18px; border-radius:99px; font-size:13px; z-index:200; transition:.3s; opacity:0}
+  #toast.show{transform:translateX(-50%) translateY(0); opacity:1}
+  .set-row{display:flex; align-items:center; justify-content:space-between; padding:10px 0; font-size:14px}
+  .set-row input{width:110px; border:1.5px solid var(--line); border-radius:10px; padding:8px 10px; font-size:14px; text-align:right; outline:none}
+  .link-btn{background:none; border:1.5px solid var(--line); border-radius:10px; padding:8px 12px; font-size:13px; color:var(--pri); cursor:pointer; margin-right:8px}
+  .danger-link{color:var(--bad)!important}
+
+  /* ===== 趣味增强：守护精灵 / 成长 / 成就 ===== */
+  .hero-top{display:flex; align-items:center; gap:10px}
+  .mascot{font-size:34px; line-height:1; flex:0 0 auto; animation:floaty 2.6s ease-in-out infinite; filter:drop-shadow(0 3px 4px rgba(0,0,0,.15))}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-5px) rotate(4deg)}}
+  .mood-txt{font-size:12px; opacity:.92; margin-top:2px; line-height:1.4; min-height:16px}
+  .bal.pop{animation:bpop .4s ease}
+  @keyframes bpop{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+  .growth{background:linear-gradient(135deg,#fff8e7,#fff1f0); border:1px solid #ffe3b8}
+  .growth-top{display:flex; align-items:center; gap:12px}
+  .ava{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#ffb648,#ff7a59);display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 4px 10px rgba(255,140,80,.3);flex:0 0 auto}
+  .lv-info{flex:1}
+  .lv-name{font-weight:700; font-size:14px}
+  .lv-sub{font-size:11px; color:var(--ink2); margin-top:2px}
+  .xpbar{height:7px;background:rgba(0,0,0,.06);border-radius:99px;overflow:hidden;margin-top:6px}
+  .xpbar i{display:block;height:100%;background:linear-gradient(90deg,#ffb648,#ff7a59);border-radius:99px;transition:width .5s}
+  .stats3{display:flex;gap:8px;margin-top:12px}
+  .stat-b{flex:1;background:#fff;border-radius:12px;padding:9px 4px;text-align:center;box-shadow:0 2px 8px rgba(120,90,50,.08)}
+  .stat-b .v{font-size:17px;font-weight:800;color:#e8622c}
+  .stat-b .l{font-size:10px;color:var(--ink2);margin-top:2px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .bdg{display:flex;flex-direction:column;align-items:center;gap:2px;width:58px;text-align:center}
+  .bdg .bico{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;background:#f0f1f6;filter:grayscale(1);opacity:.45;transition:.25s}
+  .bdg.got .bico{background:linear-gradient(135deg,#ffe9a8,#ffcf6b);filter:none;opacity:1;box-shadow:0 3px 8px rgba(255,190,60,.35)}
+  .bdg .btx{font-size:9px;color:var(--ink2);line-height:1.2}
+  .bdg.got .btx{color:#a36500;font-weight:600}
+  .ach-pop{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.6);background:linear-gradient(135deg,#fff6d8,#ffe9b0);border:2px solid #ffcf6b;border-radius:20px;padding:22px 26px;text-align:center;z-index:300;opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .3s;box-shadow:0 12px 40px rgba(120,80,20,.3);width:min(300px,80vw)}
+  .ach-pop.show{transform:translate(-50%,-50%) scale(1);opacity:1}
+  .ach-pop .aico{font-size:48px}
+  .ach-pop .at{font-size:16px;font-weight:800;color:#a36500;margin-top:6px}
+  .ach-pop .ad{font-size:12px;color:#8a6b2a;margin-top:4px}
+  .confetti{position:fixed;top:-20px;width:9px;height:14px;z-index:250;pointer-events:none;border-radius:2px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.9}}
+
+  /* ===== 海报头图 ===== */
+  .poster-head{margin:2px 0 14px}
+  .ph-row{display:flex; align-items:center; justify-content:space-between}
+  .ph-title{font-size:34px; font-weight:900; letter-spacing:2px; color:#2b2118; display:inline-block;
+    background:linear-gradient(transparent 62%, #ffd93d 62%); padding:0 6px; transform:rotate(-1.5deg)}
+  .ph-badge{background:#ff5a2e; color:#fff; font-weight:800; font-size:12px; padding:6px 12px;
+    border:2.5px solid #2b2118; border-radius:99px; transform:rotate(6deg); box-shadow:2px 2px 0 #2b2118; flex:0 0 auto}
+  .ph-sub{margin-top:6px; font-size:13px; font-weight:700; color:#2b2118}
+  .ph-pain{margin-top:8px; background:#2b2118; color:#ffe9a8; font-size:12px; font-weight:600;
+    border-radius:12px; padding:8px 12px; display:inline-block; transform:rotate(-.6deg)}
+  .ph-ticker{margin-top:10px; border:2px dashed #b98a1f; background:#fff3c4; color:#8a5b00;
+    font-size:12px; font-weight:600; border-radius:99px; padding:7px 12px; text-align:center}
+
+  /* ===== 快捷金额自定义 ===== */
+  .quick button.q-edit{background:#fff; border:1.5px dashed #c9cdf0; color:var(--ink2); box-shadow:none}
+  .q-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px}
+  .q-in{width:100%; border:1.5px solid var(--line); border-radius:12px; padding:12px 10px; font-size:16px; font-weight:700; text-align:center; outline:none}
+  .q-in:focus{border-color:var(--pri)}
+
+  /* ===== 补签 ===== */
+  .makeup-entry{background:linear-gradient(135deg,#fff0d6,#ffe0c2); border:1.5px dashed #e08a3c; cursor:pointer; box-shadow:3px 3px 0 rgba(43,33,24,.35)}
+  .makeup-entry:active{transform:translate(1px,1px); box-shadow:2px 2px 0 rgba(43,33,24,.35)}
+  .makeup-entry .mk-left{display:flex; align-items:center; gap:10px}
+  .makeup-entry .mk-ico{font-size:26px; flex:0 0 auto}
+  .makeup-entry .mk-t{font-size:14px; font-weight:700; color:#a3560b}
+  .makeup-entry .mk-d{font-size:11px; color:var(--ink2); margin-top:2px; line-height:1.4}
+  .makeup-entry .mk-go{background:var(--pri); color:#fff; border-radius:99px; padding:7px 11px; font-size:12px; font-weight:700; white-space:nowrap; flex:0 0 auto}
+  .mk-days{display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 12px}
+  .mk-day{border:2px solid var(--line); border-radius:12px; padding:8px 6px; font-size:12px; text-align:center; cursor:pointer; background:#fffdf6; min-width:62px; line-height:1.3}
+  .mk-day.on{border-color:var(--pri); background:#fff1bf; box-shadow:2px 2px 0 rgba(43,33,24,.35); font-weight:700}
+  .mk-day .wd{font-size:10px; color:var(--ink2); display:block}
+  .mk-cats{display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:8px 0}
+  .mk-cat{border:1.5px solid var(--line); border-radius:10px; padding:7px 2px; text-align:center; cursor:pointer; font-size:11px; background:#fffdf6; color:var(--ink2)}
+  .mk-cat.on{border-color:var(--pri); background:#fff1bf; color:var(--pri); font-weight:700}
+  .mk-cat .mi{font-size:18px; display:block}
+  .mk-none{text-align:center; color:var(--ink2); padding:14px 0; font-size:13px; width:100%}
+  .mk-pickrow{display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; margin:6px 0 4px}
+  .mk-date{flex:1; min-width:0; border:1.5px solid var(--line); border-radius:10px; padding:8px 10px; font-size:14px; outline:none; background:#fffdf6; color:var(--ink)}
+  .mk-date:focus{border-color:var(--pri)}
+  .mk-picktip{font-size:11px; color:var(--ink2); margin:0 0 6px}
+</style>
+</head>
+<body data-page-node-id="VK9Ve0JNt9mq8JQ1JK5euq">
+<div data-page-node-id="OtXXTkpwf0aOhDfUcZjut1" id="app">
+
+  <!--pnid:QXXIjM7juZCbyBKPgopwWE--><!-- ============ 记账页 ============ -->
+  <div data-page-node-id="Ng1aBuwnAkJbv9TfozmDtC" class="page active" id="pg-record">
+    <div data-page-node-id="RGrHefZXbKosVyLTTQ2V0Q" class="poster-head">
+      <div data-page-node-id="Fq10h7rvXFBhEoEyQAXfGv" class="ph-row"><span data-page-node-id="vfafpIo1uuSGHvUreBFdLp" class="ph-title"><!--pnid:c0yhXisJi0qqeDt6O28UcO-->钱搭子</span><span data-page-node-id="ZaiQgTAow1zZC6ECjuq2KY" class="ph-badge"><!--pnid:FJjqQHPIYJL43MmZzCrd8f-->NEW · 省钱轻用</span></div>
+      <div data-page-node-id="2EaYtjLelVlM1whnKq1my2" class="ph-sub"><!--pnid:8dyitUs5EO8sEhSMobKN8M-->你的私人省钱搭子 ✂️ 记账、拦截、攒小金库，一条龙承包！</div>
+      <div data-page-node-id="EQ6LpkGOejBXaxg0UIWSyv" class="ph-pain"><!--pnid:Kau6vVx9MlocQ5Bl9C1fdc-->🌙 月光族 · 🤔 钱花哪了 · 🛑 控制不住手 → 通通交给搭子！</div>
+      <div data-page-node-id="ivihEYPIpt5WknvfeICOdg" class="ph-ticker"><!--pnid:bjg7zw4P6M1UXGkm5hpB04-->⚡ 记一笔只要 3 秒 · 第 7 天看见钱去哪了 👀 · 第 21 天攒下小金库 🐷</div>
+    </div>
+    <div data-page-node-id="qUC2xKZeulYw1WFxlJqTQh" class="hero">
+      <div data-page-node-id="LKmI1yeBZSrbMI8ioK7bEr" class="hero-top">
+        <div data-page-node-id="fL1oq2puWpKDSgEoSuTV9R" class="mascot" id="mascot"><!--pnid:N2nC95a1mzBKAxAKQhLSuV-->🐷</div>
+        <div data-page-node-id="hffsAO2trUpFq9be7P2fWW" style="flex:1">
+        <div data-page-node-id="Nf9N5wehh5JQugQx42h9mC" class="row"><span data-page-node-id="0nKQIL6yMKEeYCDGxsgdTD" class="label"><!--pnid:io7teX6vG5Ljnaz4K6Vtot-->本月剩余预算（<span data-page-node-id="I3PG83cOzvcXB7MaRsof6h" id="hMonth"></span><!--pnid:SzHEAwKuKH44nl0x8NtbvT-->）</span>
+        <span data-page-node-id="C0eqDV945we6tfpiV6lS9K" class="tag safe" id="hTag"><!--pnid:8qli6Bs5K2CdQ2aOmOnr2G-->安全</span></div>
+        <div data-page-node-id="vQGgIbPCNZ0GfZ1BhU9vbT" class="mood-txt" id="moodTxt"><!--pnid:D67KE5yCEPUFQiVG6vr1SS-->预算稳稳的！搭子已开始帮你偷偷攒小金库 ✨</div>
+        </div>
+      </div>
+      <div data-page-node-id="EzwPULZJqtEKI73dR5wiTS" class="bal" id="hBal"><!--pnid:1abLG5ABcOxcmQRfKdIVmm-->¥0</div>
+      <div data-page-node-id="gKEMhJJcndWTu45HqSfsBS" class="bar"><i data-page-node-id="40iTCpEgKNJX96EcTCoiAS" id="hBar" style="width:0%"></i></div>
+      <div data-page-node-id="c0PuPZc5n8XF4dWlV0t2q5" class="meta"><span data-page-node-id="E4r9GZOkLc4PVO9EZQB3GK" onclick="openSettings()" title="点击设定每月总预算" style="cursor:pointer; text-decoration:underline dotted; text-underline-offset:3px"><!--pnid:qEOgMALJVZQYaVWRJaDcrI-->预算 ¥<span data-page-node-id="WaloCLzzLcBLSWI5e18ekI" id="hBudget"><!--pnid:2GNSxGAHiqApYzwq8YI3tl-->0</span></span><!--pnid:lPLW6uT1zWkZO7OmvBOnMT--> ✏️
+        <span data-page-node-id="D80Lna11QR2iT1rduwakpl"><!--pnid:6XTN1myW9FPqqle1ywjNG9-->已花 ¥<span data-page-node-id="9bU2ifmCvilFRYrk05ZTSc" id="hSpent"><!--pnid:gXj9UEMk0NjjyW94KJvRkT-->0</span></span>
+        <span data-page-node-id="AwBAElw3ONqlnXHLI8sxQI"><!--pnid:E0iHtLKmqZK6isKKKXfF12-->预计月末 ¥<span data-page-node-id="lJp6WvZNpMo2IGFxS4cqfB" id="hForecast"><!--pnid:LNdwAk9i3TCkyFkqLAHbOJ-->0</span></span></div>
+    </div>
+    <div data-page-node-id="wx6iplDAvODLZhIcRecxU0" class="card" id="todayCard" style="padding:12px 16px; font-size:13px; color:var(--ink2)"></div>
+
+    <div data-page-node-id="4tTV7T4WNyKyuWocwnX3Fo" class="card growth">
+      <div data-page-node-id="YIq20xTSg3Tg47kCsuCNcL" class="growth-top">
+        <div data-page-node-id="JphIIOfow2dBxRng8Sb2sp" class="ava" id="gAva"><!--pnid:Al1cnbdTfewrrDGgSOFCwQ-->🐣</div>
+        <div data-page-node-id="kwtmBHRt0GhKqRam0fkVgW" class="lv-info">
+          <div data-page-node-id="aSh6JgeD7cqMBpIus7Zjhc" class="lv-name" id="gLv"><!--pnid:R4OeubHJo0DsSf3NqoRUSv-->Lv.1 理财萌新</div>
+          <div data-page-node-id="FHPFFUJLXbnpBYSqZ7LSeA" class="lv-sub" id="gNext"><!--pnid:3j8KGNGFIpicb71ONBlm5f-->再记几笔就能升级啦</div>
+          <div data-page-node-id="TBWdwHhxWT7bRGvNCQejG3" class="xpbar"><i data-page-node-id="3dwzEZB4zFxj2S2t1v8Wsj" id="gXp" style="width:0%"></i></div>
+        </div>
+      </div>
+      <div data-page-node-id="amU323vtDc1yssuLUP3cBX" class="stats3">
+        <div data-page-node-id="QXL2FHLXoTzgcOCnSH9aAC" class="stat-b"><div data-page-node-id="btb97NEkHqWNzIFVv1N8Ln" class="v" id="gStreak"><!--pnid:S4OHJhLx0eWi55mVU3ors6-->0</div><div data-page-node-id="CjQtwQTRMMgQEdxmcPATjP" class="l"><!--pnid:XbqWzGxY5bTRERmgYNLyKf-->🔥 连续记账/天</div></div>
+        <div data-page-node-id="Yuv17xCWc3VjCiPSzx8Wjv" class="stat-b"><div data-page-node-id="nDdAlUn8vz7SCuSgg9saSZ" class="v" id="gCount"><!--pnid:DX63qGJxhL2iSxe156wFQz-->0</div><div data-page-node-id="8RZ2RYmNMXwcEVMvgOFWHS" class="l"><!--pnid:SR8qWfX8LAmDzTTdwG8KkO-->✍️ 累计笔数</div></div>
+        <div data-page-node-id="yzI5P7Z1pxmmKk3xu0t7us" class="stat-b"><div data-page-node-id="r6yI7NBEFqTZAVyfdMCjMS" class="v" id="gSaved"><!--pnid:Gqer5sKLaYU1yF1no8MmRI-->0/6</div><div data-page-node-id="Dq5fszCKBAIV2PVkkQfGtH" class="l"><!--pnid:AhTKPfJX6ulFs796Y79AwV-->🏅 解锁成就</div></div>
+      </div>
+      <div data-page-node-id="c9kcphD7HDcauqGnMlsTra" class="badges" id="gBadges"></div>
+    </div>
+
+    <div data-page-node-id="2ecqUU6ZcvQhbp7BND6clu" class="card makeup-entry" id="makeupEntry" onclick="openMakeup()" title="补记之前漏掉的日子">
+      <div data-page-node-id="dvLNpsuusbv6amhMv64Mee" class="row">
+        <div data-page-node-id="5Frmdn4Ujl2R2F16aHl6G5" class="mk-left"><span data-page-node-id="VwdAS2OIYbxoCrR2RBUc40" class="mk-ico"><!--pnid:pEnPhWI1gywaHfraVjSE4i-->🗓️</span><div data-page-node-id="MfY4xhE8XGC0uzUWhcVdQP">
+          <div data-page-node-id="VG6Lx36qD6Gtw3EzyB3Izf" class="mk-t"><!--pnid:uWXDCsINPUg62rfaX6u5cX-->漏记的日子别慌，补签接上！</div>
+          <div data-page-node-id="UBr1eHaDzSqoWLG6gP60Ep" class="mk-d" id="makeupHint"><!--pnid:MY07BJaMuAyUHgXNsM4ywo-->补一笔旧账，连续记账天数不断档 🔥</div>
+        </div></div>
+        <span data-page-node-id="IP4ptGElYa9MrxZGe0IFIa" class="mk-go"><!--pnid:xb2DIRxeH88YYIodyVhn9R-->去补签 →</span>
+      </div>
+    </div>
+
+    <div data-page-node-id="EuBAtq9qVRtWm40JBKFBd8" class="card">
+      <div data-page-node-id="6McRHXe4q1Ba49MD9wTISO" class="amt-wrap"><span data-page-node-id="jp3sAgnY4xRDiCaDjcoKoG" class="yuan"><!--pnid:eCjZqMMUt1IGRo9R1R9eV4-->¥</span><input data-page-node-id="XNj0wsbuE1jDBCqFfx3Pa5" class="amt-input" id="amt" inputmode="decimal" placeholder="0.00" step="0.01" type="number"></div>
+      <div data-page-node-id="fBNhqaumFc6VdcdXBA3yFZ" class="quick" id="quickRow"></div>
+      <div data-page-node-id="rCXCpDeYKg1trQVtmXGji0" class="cat-grid" id="catGrid"></div>
+      <input data-page-node-id="sq0wESQBUyjO8RMcB9McBN" class="note-in" id="note" placeholder="记一笔备注（选填），如：食堂午饭">
+      <button data-page-node-id="WWa8eIvmvqhihhEZNBaRWn" class="save-btn" onclick="onSave()"><!--pnid:CJggHnFn49sif5znZwNMlu-->✍️ 记一笔 · 3 秒搞定！</button>
+    </div>
+  </div>
+
+  <!--pnid:3r7tCJE72mxkrkNI3aXhHe--><!-- ============ 明细页 ============ -->
+  <div data-page-node-id="gAwMnGd7xJHpoFevVLtYBC" class="page" id="pg-list">
+    <h3 data-page-node-id="mY7uh7nQGytwcst7rFuXAS" style="padding:4px 4px 0"><!--pnid:uRbeiNrGGEBvXy7EapOyYx-->消费明细</h3>
+    <div data-page-node-id="gV3pADFmhgUjBG5plloaQ8" class="card" id="listBox"></div>
+    <div data-page-node-id="Y7QKzkScBKgLGeqeCd3rsi" class="row" style="padding:0 6px"><span data-page-node-id="CPe3DL1HQDerPnV99mqf8c" class="muted"><!--pnid:j3XDkHHAcV0zpsnqNMTWel-->共 <span data-page-node-id="l84kFzKqMp35RpS6EBrl5F" id="cnt"></span><!--pnid:Pr7AKmvivpzNgcOgwRUgOI--> 笔</span>
+      <button data-page-node-id="p6AtO5Z7RuvGIGmSfhYyPC" class="link-btn" onclick="openSettings()"><!--pnid:6bKSFXKRFiRGtI5caQzY24-->⚙ 设置 / 备份</button></div>
+  </div>
+
+  <!--pnid:HYxeX44M8NnGZK2rGVLiJC--><!-- ============ 分析页 ============ -->
+  <div data-page-node-id="wzTOGjIglsfzFiXrU7UUvE" class="page" id="pg-ana">
+    <div data-page-node-id="mKmNqjn16Ef5IOYL9O1JeJ" class="health-row">
+      <div data-page-node-id="wK2TbiYX3VPFMxNtPlch8E" class="health"><div data-page-node-id="jZQdTioV4FrVEPrlXJwnH7" class="num" id="kMoon"><!--pnid:Bw6ftvL9H3qpvafnqKBVp1-->--</div><div data-page-node-id="d1Znk8iZbjJOiWw5sNPTel" class="lb"><!--pnid:sa2AR78vz9NoUtrtqBqJzy-->月光指数</div></div>
+      <div data-page-node-id="M11EngGA2xhsQeqSoUy9Bb" class="health"><div data-page-node-id="BVsXzQ5ogXtqCKtXrs1Fe5" class="num" id="kDaily"><!--pnid:j03DFqzNWHuskxFDjkbKrv-->--</div><div data-page-node-id="cVhearrckhST8pSm8ywbJy" class="lb"><!--pnid:Ig6KeCgpZwBFjTDltxX79y-->日均消费</div></div>
+      <div data-page-node-id="JmGXuYkfTEF0oPkoCv4zdu" class="health"><div data-page-node-id="6rSSlQbduSgk62i813CAm7" class="num" id="kLeft"><!--pnid:ZDJLYyG8hZSpKexRw4MybR-->--</div><div data-page-node-id="IsA8uU40MVEn3NFTeIFYbi" class="lb"><!--pnid:xPVTz0hA5EbWAZIHTa1Udy-->日均可用</div></div>
+    </div>
+    <div data-page-node-id="kiTSK1l0XcOIi6QChLpV21" id="missBox"></div>
+    <div data-page-node-id="rOa1cBVMEqs9xwiTxxMq0a" class="card">
+      <h3 data-page-node-id="vhAW0Eh1JOzdqtMZsq5Vc7"><!--pnid:LMotnuqu8YgbGdbS8y473g-->分类占比（本月）</h3>
+      <div data-page-node-id="fsI6GFoYj7GJcYQWMlOaMQ" class="donut-wrap">
+        <svg data-page-node-id="C9kzL9JvQnzd4HEG4OEZqv" height="120" id="donut" viewBox="0 0 120 120" width="120"></svg>
+        <div data-page-node-id="zWhtqz93J4S0KqGbfSaM04" class="legend" id="legend"></div>
+      </div>
+    </div>
+    <div data-page-node-id="HZrgqKi8SAOgFyKxktEMZc" class="card">
+      <h3 data-page-node-id="SC2ynI08L8P9cRjf90TQcO"><!--pnid:chpSvYKDtWursI9roRRomZ-->🚨 超支项自动诊断</h3>
+      <div data-page-node-id="QibbQpLWxkKDjedPqBLhoe" id="overBox"></div>
+    </div>
+  </div>
+
+  <!--pnid:eZQ450jw0A1EzJEGnTlhyX--><!-- ============ 规划页 ============ -->
+  <div data-page-node-id="UyJMGWup3aCHjWFhyrUjSA" class="page" id="pg-plan">
+    <div data-page-node-id="T4Q3SCMXkthOsLYQdTi0iP" class="card">
+      <h3 data-page-node-id="AzP4kuYGgNF7A0jcd5SUaV"><!--pnid:Sl2iK8MWVm6lRrtfkRjy38-->💡 你的省钱方案</h3>
+      <div data-page-node-id="1zezCMz1NEAlQWpCuMbzcz" id="tipsBox"></div>
+      <div data-page-node-id="qS6pEmB0mJ1tWRefUdkpvx" class="row" style="margin-top:10px; background:#e3f7ef; border-radius:10px; padding:10px 12px">
+        <span data-page-node-id="NKBLS7Ab74vZ9sMDvrEPg1" class="muted"><!--pnid:oVtDVNpXzjqFrGtxmTAkSK-->按方案执行预计每月可省</span><b data-page-node-id="xSRbIrCxuhTTGBwJqIMK0Z" id="saveTotal" style="color:#0a8f5f"><!--pnid:5XR058DZRP4RI5ewU2DiTg-->¥0</b>
+      </div>
+    </div>
+    <div data-page-node-id="mwd6XWUrugnzevr9LIraEU" class="card">
+      <h3 data-page-node-id="Pz8P6hBy4c7GiEzVXTmmoA"><!--pnid:dAS4ohCvH1yYWF6fBWNbXd-->📅 下月消费规划（智能推荐 / 自定义）</h3>
+      <p data-page-node-id="LIrYqgQjuSe16ilFxlPSWz" class="muted" style="margin:0 0 8px; line-height:1.5"><!--pnid:r6emvtyqDUtquHasqescKU-->搭子按你的消费习惯推荐了一版，均衡分配不多不少。想自己定？直接改右边的金额就行 ✏️</p>
+      <table data-page-node-id="dLA3PtL77cqdVeE8sVYB33" class="plan-table" id="planTable"></table>
+      <div data-page-node-id="uReMyfOzNAE8sVhXzbuT6l" class="plan-total" id="planTotal"><span data-page-node-id="RwocNiSLIuvi8SG6hCtX7Z"><!--pnid:JFTTWlmBv5lGlgy9iypZul-->合计月预算</span><b data-page-node-id="HzfRgdPv6olmYmCRSjCcng" id="planTotalVal"><!--pnid:pDdFAx1sDGUmmSfJAdk1vg-->¥0</b></div>
+      <div data-page-node-id="hW4bY1HNBEJw6gqqXeeY4S" class="plan-btns">
+        <button data-page-node-id="dczvihAEmhHlnnMebGqKjm" class="recmd-btn" onclick="resetPlanRecommend()"><!--pnid:HAfVy91AU6qqf9NiFglpBM-->🤖 重新智能推荐</button>
+        <button data-page-node-id="STvE0Y9Mdm5fuojmmeBeQN" class="apply-btn" onclick="applyPlan()" style="margin-top:12px"><!--pnid:LeJfp356IfB6IHImgKvny0-->✓ 应用为下月预算</button>
+      </div>
+      <p data-page-node-id="7qoomjLLfafS5eRuZH7WKw" class="muted" style="margin:8px 2px 0"><!--pnid:KiQuEL2Qilnd4engbhCCH0-->推荐规则：参考本月实际花费 + 通用消费结构，每类保底 3%、封顶 45%，总额正好等于预算，钱既不会都堆在一类、也不会某一类少到不够用。</p>
+    </div>
+    <div data-page-node-id="AbBD26RnwsY3H8duStQZSx" class="card">
+      <h3 data-page-node-id="lMD9NuQeivfVx6hc3NhbAq"><!--pnid:M2HUezfDYYAhA9mRJFqGMh-->🏠 桌面卡片预览（小金库存在感方案）</h3>
+      <p data-page-node-id="7TmmxrzNr9pmldthvYE9PH" class="muted" style="margin:0 0 10px"><!--pnid:snqkuzGesTJ1B44u4oayqg-->以下卡片后续可直接封装为桌面小组件 / 小程序卡片，不打开 App 也能看到预算状态。</p>
+      <div data-page-node-id="6CrNcZV1YTLIZKVQmJfhxh" class="widget-mock" id="wMock">
+        <div data-page-node-id="OhSINtWq1Kh5oksxRhCFMa" class="wm-head"><span data-page-node-id="p09hWmyWpyifOrAmnVscQl"><!--pnid:EUxTfdtvmgjjbEufprtmIT-->🐷 钱搭子 · 攒钱中</span><span data-page-node-id="wQmDXlsHCIabt2dgh0X1gE" id="wDate"></span></div>
+        <div data-page-node-id="zQfjqPgGTO7U9pKaEYV9qH" class="wm-bal" id="wBal"><!--pnid:HgDFAU0SyZ8My8uY4UptsS-->¥0</div>
+        <div data-page-node-id="wOOJHKAyV3GCcz9HxKErrx" class="wm-row"><span data-page-node-id="1s0HEytIrBBiH00Y9NxlTW"><!--pnid:r5d547g5wfvyaH8XVsdtZH-->今日已花 <b data-page-node-id="HZ8VZAkunYYPUzrbfjzE81" id="wToday"><!--pnid:CHJylsxvz3Ihlf6EkR2Hp2-->¥0</b></span><span data-page-node-id="hC9RgKKRe8j7z29IsBAhHQ"><!--pnid:DoAHSh4JY8SHck4GCkISdO-->大额预警线 ¥<span data-page-node-id="rT0DWlcEdGWraWZf2DBDJ2" id="wWarn"></span></span></div>
+        <div data-page-node-id="aeFg2D23BFJFZIE5wwSXud" class="wm-bar"><i data-page-node-id="darh86bHJ18t4L4bgmoqfc" id="wBar"></i></div>
+      </div>
+    </div>
+    <div data-page-node-id="Uor8mPtWKorDGJLZiHgjV9" class="row" style="padding:0 6px">
+      <button data-page-node-id="w2iqZfAnoG6tWn2uSxRikw" class="link-btn" onclick="exportData()"><!--pnid:kalUrMCOSQRiAg21cBnVv1-->📤 导出备份</button>
+      <button data-page-node-id="krVa74ubzg2FTlqv8tHire" class="link-btn" onclick="importData()"><!--pnid:sCOx3412bjLGgLBULOys4f-->📥 导入数据</button>
+      <button data-page-node-id="XlM9t7zTRWffsynrOIeFbx" class="link-btn danger-link" onclick="clearAll()"><!--pnid:0C4XdgyXf9j1jUpBZcXj4q-->🗑 清空</button>
+      <input data-page-node-id="cMPKzJFDpGvq8ZCr5xAWyR" accept=".json" id="fileIn" type="file" style="display:none">
+    </div>
+  </div>
+
+  <!--pnid:EzXLp2NDNm4cY1rPj6bdnR--><!-- ============ 拦截弹窗 ============ -->
+  <div data-page-node-id="UKVGk4f02L1lKXHY2usnTZ" class="mask" id="mask">
+    <div data-page-node-id="fQvl8K07D7TKeTQ2G7MLIy" class="intercept">
+      <div data-page-node-id="LWdK2ehUH8WdlPEsIWIBMW" class="sig"><!--pnid:mt1fN7KreXUZc1esoNslAL-->🚦</div>
+      <h2 data-page-node-id="RmI29GXXKX9XEqG5jNOwtP"><!--pnid:8C5he720dU7UX6hpck6PGC-->💰 大额支付拦截</h2>
+      <div data-page-node-id="lztGPUqD2EvQcNBjdstF2i" class="desc"><!--pnid:PCQeVhYCAeQrN65Dz9XGU7-->嘿，这笔有点狠！搭子一个箭步冲上来拦住了你 🛑</div>
+      <div data-page-node-id="9FcjripTMOSK7a0ab3XEXk" class="stat" id="iStat"></div>
+      <div data-page-node-id="kNEfzZLBtLYUgvDZvJoT59" class="cd"><span data-page-node-id="pZ1Im57W2VehYV42huSEyP" id="cdNum"><!--pnid:aPzi8e5YDE96fK4Hg0wRzi-->10</span><!--pnid:V441sQngGJfvorJLK14uqh-->s 冷静期…</div>
+      <input data-page-node-id="A65u0YKwFzKLzG8Yc2tFbF" class="reason" id="reason" placeholder="必须填写：这笔钱到底花在哪、值不值？">
+      <div data-page-node-id="Vexea6hPScQ1ZLJf6VRP6M" class="ibtns">
+        <button data-page-node-id="hpDggcbmG0SOD81evHzW8G" class="btn-giveup" onclick="giveUp()"><!--pnid:ve01NwKZXoiMHkRKuf1aDl-->算了好<br data-page-node-id="T9A4risnOCDX5vEtvapyeP"><!--pnid:tExwdkQrWLQk2QkXIcKSWS-->不买了</button>
+        <button data-page-node-id="lDNUCNGKIhf88Zz96m5yEz" class="btn-pass" disabled id="btnPass" onclick="forcePass()"><!--pnid:GEEukD8AcdSgek3vMjk6p3-->想清楚了<br data-page-node-id="pr5psp4z3KRo9JNfzryfQE"><!--pnid:SFA3LwTfw27nqy5GpfO3Hg-->继续记</button>
+      </div>
+    </div>
+  </div>
+
+  <!--pnid:32zL8WZ2wobE1qIENCAd60--><!-- ============ 设置弹窗 ============ -->
+  <div data-page-node-id="unCeZuYPonYH1x5lwGHktk" class="mask" id="setMask">
+    <div data-page-node-id="LZ0K2vZgMYVmuuWo9hn4jE" class="intercept" style="text-align:left">
+      <h2 data-page-node-id="fkCkletot07PecVWP3FNnS" style="text-align:center"><!--pnid:bY94Duq6Thr2PgLh5d2Ypl-->⚙ 预算设置</h2>
+      <div data-page-node-id="fUkuLbNzQwGu6na2bQmDlL" class="set-row"><span data-page-node-id="593qwtMDbZx3kdU2Lv9M4U"><!--pnid:0f8EFo00uT3trHORJP3rWU-->每月总预算 ¥</span><input data-page-node-id="xh7vxujAJRaGjAoIEIy7Bv" id="sBudget" type="number"></div>
+      <div data-page-node-id="mFZtSDve5r5jlkTKRdifto" class="set-row"><span data-page-node-id="Ea2trAXxeQgnJU1T2Bj9yq"><!--pnid:KPCxNBHKagUhusrrFBszN0-->单笔大额预警线 ¥</span><input data-page-node-id="6rUjnMU3h5g9d8bFIRpoZy" id="sWarn" type="number"></div>
+      <div data-page-node-id="4y3mzKVcjFbYxOiJ7W0ie3" class="ibtns" style="margin-top:14px">
+        <button data-page-node-id="DsBvLwB1vc5bbvZzkpo1R1" class="btn-cancel" onclick="closeSettings()"><!--pnid:Ex1eIIztlbU11S0IIwItc3-->取消</button>
+        <button data-page-node-id="pPQiv3SUp6J0vSfNLI6yHH" class="btn-pass" onclick="saveSettings()"><!--pnid:2H9kB0HXqBAI7rofv76nKP-->保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!--pnid:lSVgSNZORhff9UiQT6wnyu--><!-- ============ 快捷金额设置弹窗 ============ -->
+  <div data-page-node-id="sDuNiBHxNGMf8zvyvkHDJ5" class="mask" id="quickMask">
+    <div data-page-node-id="dmofevoGXctBDjRuV8pmEU" class="intercept" style="text-align:left">
+      <h2 data-page-node-id="4s4gHPR5Q7r5QUhRrmEaXT" style="text-align:center"><!--pnid:7lYwL4m0cuYtn5FCZELPja-->✏️ 自定义快捷金额</h2>
+      <div data-page-node-id="0YNAVVpdFrxQsuQmo7VvEH" class="muted" style="text-align:center; margin-bottom:4px"><!--pnid:o5PnFYx4oPfhdvNlhkXSsV-->把 4 个快捷按钮改成你常用的金额</div>
+      <div data-page-node-id="DDIdLSSV6gx7Q3pf0t7aHa" class="q-grid">
+        <input data-page-node-id="kpRgYOXI3RKUmDDo8cSSkA" class="q-in" id="q1" inputmode="decimal" placeholder="金额 1" type="number">
+        <input data-page-node-id="T3XOjmpbTFqbDXoxJ5z3a7" class="q-in" id="q2" inputmode="decimal" placeholder="金额 2" type="number">
+        <input data-page-node-id="8pdcDgmyjCUVQHcOftJgV7" class="q-in" id="q3" inputmode="decimal" placeholder="金额 3" type="number">
+        <input data-page-node-id="ULJSTGEYj2Di6P1rLSFPnj" class="q-in" id="q4" inputmode="decimal" placeholder="金额 4" type="number">
+      </div>
+      <div data-page-node-id="yskVTwkDDA4fro4m0ERjbM" class="ibtns" style="margin-top:14px">
+        <button data-page-node-id="o7ww5FeWRX2E8EQe4HP2qj" class="btn-cancel" onclick="closeQuick()"><!--pnid:xUkKCY1i9hKdUkg1xwyt9N-->取消</button>
+        <button data-page-node-id="JaVpJCT2ueHxeXNwZipDyN" class="btn-pass" onclick="saveQuick()"><!--pnid:9lnlWdQGDERnZB6gT08ADR-->保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!--pnid:eOJv6W9rNUuWJeDFVfAPfQ--><!-- ============ 补签弹窗 ============ -->
+  <div data-page-node-id="lrt5eCa1Kr3ObzldI76C9T" class="mask" id="makeupMask">
+    <div data-page-node-id="0oxtKjuhPMEBzIxFALPIvr" class="intercept" style="text-align:left; max-width:380px">
+      <h2 data-page-node-id="Gbm1RwozneLyu6flw69s6V" style="text-align:center"><!--pnid:jftmU2lRRQ4B0pv6GyI7tr-->🗓️ 补签 · 补记旧账</h2>
+      <div data-page-node-id="bxPiDpb9IK4ESlwkJtOKXc" class="muted" style="text-align:center; margin:2px 0 8px; line-height:1.5"><!--pnid:t7K7sBN84P1WgbjtK3WMsY-->挑选一天，补上一笔，把连续记账接回来 🔥</div>
+      <div data-page-node-id="4FKPGscuMaql3zQlPybqTH" class="mk-pickrow"><span data-page-node-id="0eern4wTf62UJf6RlzbqDl"><!--pnid:xnvckw92gRuuBuA0iM5eEG-->📅 挑选日期</span><input data-page-node-id="OpiNHCqWW1jZqWQ9643KMF" class="mk-date" id="mkDate" onchange="onPickDate(this.value)" type="date"></div>
+      <div data-page-node-id="Q20P5rW7dP4zU6uguWlzUr" class="mk-picktip"><!--pnid:v9IYY4mUMcxXzJuGJS8zlf-->或直接点下面的漏记日期快速补签：</div>
+      <div data-page-node-id="mi01KmBHji0Fzzuk9M3eNK" class="mk-days" id="mkDays"></div>
+      <div data-page-node-id="SWHBtqkwyPgF6aH2oIi66G" class="row" style="font-size:13px; font-weight:600; margin-bottom:4px"><span data-page-node-id="a8OYAH9lBFupFDdkl6CNjE"><!--pnid:BNi10JDyMSyp1TXgKgojvl-->💰 这笔花在</span></div>
+      <div data-page-node-id="uDUyLIObG5oxOHVn53x4lU" class="mk-cats" id="mkCats"></div>
+      <div data-page-node-id="zlpW1BEzCPRUrxp1FLLqRb" class="amt-wrap" style="padding:2px 0"><span data-page-node-id="n8lgQClmrGsXDeQZES3bhr" class="yuan"><!--pnid:iIWoAaJWKaw8g7lOGampZT-->¥</span><input data-page-node-id="dZhn2L2fCM1tE1RsXvisZY" class="amt-input" id="mkAmt" inputmode="decimal" placeholder="0.00" step="0.01" type="number" style="font-size:34px"></div>
+      <input data-page-node-id="bxv3gkwOJs4qjW5ro6xfen" class="note-in" id="mkNote" placeholder="补签备注（选填），如：那天忘记的午饭">
+      <div data-page-node-id="wi4xYU0rnJBWXtSZgu4wKl" class="ibtns" style="margin-top:12px">
+        <button data-page-node-id="fCGnP4fu8oTZdBgIn4OUci" class="btn-cancel" onclick="closeMakeup()"><!--pnid:K6r2aB6XgWILSCUMg2PlDP-->取消</button>
+        <button data-page-node-id="fpmmUaWsZc7uZZx3b4BYV8" class="btn-pass" id="mkSave" onclick="confirmMakeup()"><!--pnid:r91NpwCxCTS3pbAUnbQEWJ-->✓ 确认补签</button>
+      </div>
+    </div>
+  </div>
+
+  <div data-page-node-id="Sbdrt31zrkUKM0JeJvK4jr" class="tabbar">
+    <div data-page-node-id="VDLQfB2DCygw1ejOYaw08K" class="tab on" data-pg="record" onclick="go('record')"><span data-page-node-id="azFlWqJuZ27kkK9Ygk4iU8" class="t-ico"><!--pnid:R5MSuzsctDhIXMRmwcrVTd-->✏️</span><!--pnid:kVJhAdB5Ut0hD1k2wtNDJB-->记账</div>
+    <div data-page-node-id="o5jEMWmQRx2Tilfg4YNpSN" class="tab" data-pg="list" onclick="go('list')"><span data-page-node-id="Z15GgTy41PGL96QzAfH1OC" class="t-ico"><!--pnid:QR0nMhTYgoPKyVmAqz2VI1-->📋</span><!--pnid:eLzYtoBn9ECS6Tt15je5qm-->明细</div>
+    <div data-page-node-id="nzm2Uyfk4XIb5Jeb0WOYC6" class="tab" data-pg="ana" onclick="go('ana')"><span data-page-node-id="enXemF5TUmkpGKyEluq15G" class="t-ico"><!--pnid:FrZQbHjZkzou8C0rxwAzoB-->📊</span><!--pnid:o1lMcDuJ2MJBoEjy35pLFy-->分析</div>
+    <div data-page-node-id="NApAePpDNgiG1rlDkSNdGJ" class="tab" data-pg="plan" onclick="go('plan')"><span data-page-node-id="9u42lu9FJZZM9n1JCnKVF9" class="t-ico"><!--pnid:3h8OJsYZVDJaJZq3wwPxGR-->🎯</span><!--pnid:JbA9hKeuBVasvqjmS00l3S-->规划</div>
+  </div>
+
+  <div data-page-node-id="IU5QnTL5r51wVX4gunFDK9" id="toast"></div>
+</div>
+
+<script data-page-node-id="A5KcyAKsxZDO3owuzQgqUC" data-pnid-children="2eC3wYh9E9N9d0rYzL5kuY">
+/* ================= 数据层 ================= */
+const CATS = [
+  {k:'food',    n:'餐饮', ico:'🍜', c:'#f97316', w:40},
+  {k:'trans',   n:'交通', ico:'🚌', c:'#3b82f6', w:8},
+  {k:'study',   n:'学习', ico:'📚', c:'#6366f1', w:10},
+  {k:'fun',     n:'娱乐', ico:'🎮', c:'#ec4899', w:10},
+  {k:'shop',    n:'购物', ico:'🛍️', c:'#a855f7', w:12},
+  {k:'social',  n:'社交', ico:'🎉', c:'#f59e0b', w:10},
+  {k:'daily',   n:'日用', ico:'🧴', c:'#14b8a6', w:5},
+  {k:'other',   n:'其他', ico:'📦', c:'#8b8fa3', w:5},
+];
+const DB_KEY = 'budgetBuddy.v1';
+let DB = load();
+function load(){
+  try{ const d = JSON.parse(localStorage.getItem(DB_KEY));
+    if(d && d.txns) return d;
+  }catch(e){}
+  return { settings:{budget:1500, warn:200, catBudgets:null}, txns:[] };
+}
+function save(){ localStorage.setItem(DB_KEY, JSON.stringify(DB)); }
+
+/* ================= 工具 ================= */
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString('zh-CN');
+const catOf = k => CATS.find(c=>c.k===k) || CATS[7];
+const pad = n => String(n).padStart(2,'0');
+const dkey = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const mkey = d => d.getFullYear()+'-'+pad(d.getMonth()+1);
+const NOW = new Date();
+const CUR = mkey(NOW);
+function monthTxns(mk){ return DB.txns.filter(t=>t.id.startsWith(mk)); }
+function spentOf(mk){ return monthTxns(mk).reduce((s,t)=>s+t.amt,0); }
+function todaySpent(){ return DB.txns.filter(t=>t.day===dkey(NOW)).reduce((s,t)=>s+t.amt,0); }
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2200); }
+function quickAdd(v){ const a=$('amt'); a.value = ((parseFloat(a.value)||0)+v).toFixed(2); }
+
+/* ================= 快捷金额自定义 ================= */
+const QUICK_DEF = [10,20,50,100];
+function quickVals(){
+  const q = DB.settings.quick;
+  const ok = Array.isArray(q) && q.length===4 && q.every(x=>x>0);
+  return ok ? q : QUICK_DEF.slice();
+}
+function renderQuick(){
+  $('quickRow').innerHTML = quickVals().map(v=>'<button onclick="quickAdd('+v+')">+'+v+'</button>').join('')
+    + '<button class="q-edit" onclick="editQuick()">✏️</button>';
+}
+function editQuick(){
+  quickVals().forEach((v,i)=>{ $('q'+(i+1)).value = v; });
+  $('quickMask').classList.add('show');
+}
+function closeQuick(){ $('quickMask').classList.remove('show'); }
+function saveQuick(){
+  const q = [1,2,3,4].map(i=>parseFloat($('q'+i).value));
+  if(q.some(x=>!(x>0))){ toast('请填写 4 个大于 0 的金额'); return; }
+  DB.settings.quick = q; save(); closeQuick(); renderQuick();
+  toast('✅ 快捷金额已更新：+'+q.join(' / +'));
+}
+
+/* ================= 分类预算 ================= */
+function catBudget(k, mk){
+  if(DB.settings.catBudgets && DB.settings.catBudgets[k]!=null) return DB.settings.catBudgets[k];
+  const w = catOf(k).w; return DB.settings.budget * w/100;
+}
+
+/* ================= 页面切换 ================= */
+function go(p){
+  document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));
+  $('pg-'+p).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on', t.dataset.pg===p));
+  if(p==='plan') planDraft = null;   // 进入规划页时同步最新预算/推荐
+  renderAll();
+}
+
+/* ================= 趣味成长系统 ================= */
+const LEVELS = [
+  {lv:1, name:'理财萌新', need:0,   ava:'🐣'},
+  {lv:2, name:'记账学徒', need:5,   ava:'🐤'},
+  {lv:3, name:'省钱能手', need:15,  ava:'🦊'},
+  {lv:4, name:'预算达人', need:30,  ava:'🦁'},
+  {lv:5, name:'理财高手', need:60,  ava:'🦉'},
+  {lv:6, name:'校园财神', need:100, ava:'🐲'},
+];
+const ACHIEVES = [
+  {id:'first', ico:'🎉', name:'第一笔',    desc:'完成第一笔记账',      ok:d=>d.count>=1},
+  {id:'s3',    ico:'🔥', name:'三日连击',  desc:'连续记账 3 天',        ok:d=>d.streak>=3},
+  {id:'s7',    ico:'⚡', name:'七日之约',  desc:'连续记账 7 天',        ok:d=>d.streak>=7},
+  {id:'l3',    ico:'⭐', name:'小有成就',  desc:'达到 Lv.3 省钱能手',   ok:d=>d.lv>=3},
+  {id:'calm',  ico:'🧘', name:'理智消费者', desc:'成功拦下一次冲动消费', ok:d=>d.calm>0},
+  {id:'under', ico:'🛡️', name:'月末不超支', desc:'本月花费未超预算',     ok:d=>d.under},
+];
+function growthData(){
+  const count = DB.txns.length;
+  const days = new Set(DB.txns.map(t=>t.day));
+  let streak = 0, cursor = new Date(NOW);
+  if(!days.has(dkey(cursor))) cursor.setDate(cursor.getDate()-1);
+  while(days.has(dkey(cursor))){ streak++; cursor.setDate(cursor.getDate()-1); }
+  let lv=1, li=LEVELS[0];
+  LEVELS.forEach(L=>{ if(count>=L.need){ lv=L.lv; li=L; } });
+  const next = LEVELS.find(L=>L.lv===lv+1);
+  const spent = spentOf(CUR);
+  const d = {count, streak, lv, li, next, calm:DB.settings.calm||0, under: spent>0 && spent<=DB.settings.budget};
+  d.got = ACHIEVES.filter(a=>a.ok(d)).map(a=>a.id);
+  return d;
+}
+function renderGrowth(){
+  const d = growthData();
+  $('gAva').textContent = d.li.ava;
+  $('gLv').textContent = 'Lv.'+d.lv+' '+d.li.name;
+  $('gNext').textContent = d.next ? ('再记 '+(d.next.need-d.count)+' 笔升级为「'+d.next.name+'」') : '已满级，你就是校园财神 🐲';
+  $('gXp').style.width = (d.next ? Math.min(100,(d.count-d.li.need)/(d.next.need-d.li.need)*100) : 100)+'%';
+  $('gStreak').textContent = d.streak;
+  $('gCount').textContent = d.count;
+  $('gSaved').textContent = d.got.length+'/'+ACHIEVES.length;
+  $('gBadges').innerHTML = ACHIEVES.map(a=>
+    '<div class="bdg'+(d.got.includes(a.id)?' got':'')+'" title="'+a.desc+'"><div class="bico">'+a.ico+'</div><div class="btx">'+a.name+'</div></div>').join('');
+  const cls = $('hTag').className;
+  const mood = cls.indexOf('bad')>=0 ? {e:'🥵',m:'超支警报！小金库在原地哭晕，快踩刹车 🛑'}
+             : cls.indexOf('warn')>=0 ? {e:'😬',m:'钱包在瑟瑟发抖…再买下去搭子要急出汗啦'}
+             : {e:'🐷',m:'预算稳稳的！搭子已开始帮你偷偷攒小金库 ✨'};
+  $('mascot').textContent = mood.e;
+  $('moodTxt').textContent = mood.m;
+}
+let knownAch = null;
+function checkNewAchievements(){
+  const d = growthData();
+  if(knownAch===null){ knownAch = d.got.slice(); return; }
+  const fresh = d.got.filter(x=>knownAch.indexOf(x)<0);
+  knownAch = d.got.slice();
+  if(fresh.length){ const a = ACHIEVES.filter(x=>x.id===fresh[0])[0]; setTimeout(()=>showAchieve(a),400); }
+}
+function showAchieve(a){
+  if(!a) return;
+  const p = document.createElement('div'); p.className='ach-pop';
+  p.innerHTML='<div class="aico">'+a.ico+'</div><div class="at">🏅 解锁成就：'+a.name+'</div><div class="ad">'+a.desc+'</div>';
+  document.body.appendChild(p);
+  requestAnimationFrame(()=>p.classList.add('show'));
+  celebrate(140);
+  setTimeout(()=>{ p.classList.remove('show'); setTimeout(()=>p.remove(),400); },2200);
+}
+function celebrate(n){
+  const colors=['#ff6b6b','#ffd93d','#6bcb77','#4d96ff','#ff9f43','#c44dff'];
+  for(let i=0;i<(n||90);i++){
+    const c=document.createElement('div'); c.className='confetti';
+    c.style.left=Math.random()*100+'vw';
+    c.style.background=colors[i%colors.length];
+    c.style.animationDuration=(2+Math.random()*1.6)+'s';
+    c.style.animationDelay=(Math.random()*.3)+'s';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),4200);
+  }
+}
+const PRAISE = ['干得漂亮，小金库又厚了一页！💰','这波操作很稳，搭子给你比心 ❤️','记下来就可控，你已经是理财小能手','距离「月光族毕业」又近一步 🎓','会记账的人，运气都不会太差 ✨'];
+
+/* ================= 渲染 ================= */
+function renderAll(){ renderHero(); renderToday(); renderGrowth(); renderMakeupHint(); renderQuick(); renderList(); renderAnalysis(); renderPlan(); renderWidget(); }
+
+function renderHero(){
+  const budget = DB.settings.budget, spent = spentOf(CUR), left = budget - spent;
+  $('hMonth').textContent = CUR;
+  $('hBal').textContent = '¥' + fmt(left);
+  $('hBudget').textContent = fmt(budget); $('hSpent').textContent = fmt(spent);
+  const pct = Math.min(100, spent/budget*100);
+  $('hBar').style.width = pct+'%';
+  const days = new Date(NOW.getFullYear(), NOW.getMonth()+1, 0).getDate();
+  const passed = NOW.getDate();
+  const forecast = passed ? spent/passed*days : 0;
+  $('hForecast').textContent = fmt(forecast);
+  const tag = $('hTag');
+  if(spent > budget){ tag.textContent='已超支'; tag.className='tag bad'; }
+  else if(forecast > budget){ tag.textContent='照这样花会超'; tag.className='tag warn'; }
+  else{ tag.textContent='安全'; tag.className='tag safe'; }
+}
+
+function renderToday(){
+  const n = DB.txns.filter(t=>t.day===dkey(NOW));
+  $('todayCard').innerHTML = n.length
+    ? '🎯 今天已记 <b>'+n.length+'</b> 笔，共 ¥'+fmt(todaySpent())+' —— 自律值拉满，搭子直呼内行！'
+    : '👀 今天的账本还空着。哪怕花了一块钱也记一下，别让搭子干着急～';
+}
+
+function renderList(){
+  const box = $('listBox');
+  const arr = [...DB.txns].sort((a,b)=>b.id.localeCompare(a.id));
+  $('cnt').textContent = arr.length;
+  if(!arr.length){ box.innerHTML='<div class="empty">账本空空如也，去记下你的第一笔吧 ✏️</div>'; return; }
+  let html='', lastDay='';
+  arr.forEach(t=>{
+    if(t.day!==lastDay){
+      lastDay=t.day;
+      const sum = DB.txns.filter(x=>x.day===t.day).reduce((s,x)=>s+x.amt,0);
+      html += '<div class="day-head"><span>'+t.day+'</span><span>小计 ¥'+fmt(sum)+'</span></div>';
+    }
+    const c = catOf(t.cat);
+    html += '<div class="txn"><div class="ico">'+c.ico+'</div>'+
+      '<div class="mid"><div class="note">'+(t.note||c.n)+'</div><div class="catname">'+c.n+'</div></div>'+
+      '<div class="val">-¥'+fmt(t.amt)+'</div>'+
+      '<button class="del" onclick="delTxn(\''+t.id+'\')">✕</button></div>';
+  });
+  box.innerHTML = html;
+}
+function delTxn(id){
+  DB.txns = DB.txns.filter(t=>t.id!==id); save();
+  renderAll(); toast('已删除这条记录');
+}
+
+/* ================= 分析 ================= */
+function renderAnalysis(){
+  const arr = monthTxns(CUR);
+  const spent = spentOf(CUR), budget = DB.settings.budget;
+  const days = new Date(NOW.getFullYear(), NOW.getMonth()+1, 0).getDate();
+  const passed = NOW.getDate(), left = Math.max(1, days-passed);
+  $('kDaily').textContent = '¥'+fmt(passed?spent/passed:0);
+  $('kLeft').textContent = '¥'+fmt(Math.max(0,budget-spent)/left);
+  // 月光指数：消费速度 vs 月份进度
+  const speed = passed ? spent/budget : 0;
+  const progress = passed/days;
+  const idx = progress>0 ? Math.round(speed/progress*100) : 0;
+  const kMoon = $('kMoon');
+  kMoon.textContent = Math.min(999, idx)+'%';
+  kMoon.style.color = idx>105 ? 'var(--bad)' : idx>85 ? 'var(--warn)' : 'var(--ok)';
+
+  // 漏记检测（数据完整性）
+  const miss = [];
+  for(let d=1; d<=passed; d++){
+    const dk = CUR+'-'+pad(d);
+    if(!DB.txns.some(t=>t.day===dk)) miss.push(d+' 日');
+  }
+  $('missBox').innerHTML = miss.length
+    ? '<div class="alert-box">📉 <b>数据完整性提醒</b>：本月有 '+miss.length+' 天没有任何记账记录（'+miss.slice(0,5).join('、')+(miss.length>5?'…':'')+'）。<br>漏记会让"钱花哪了"分析失真，建议想起来了随手补记。'
+      + (todaySpent()===0 ? '<br>⏰ <b>今天也还没记哦！</b>' : '') + '</div>'
+    : '<div class="alert-box" style="background:#e3f7ef;border-color:#bfeed9;color:#0a6b47">📊 数据完整性良好：本月 '+passed+' 天全部有记录，分析结果可信。</div>';
+
+  // 分类占比
+  const byCat = CATS.map(c=>({...c, v: arr.filter(t=>t.cat===c.k).reduce((s,t)=>s+t.amt,0)}))
+                    .filter(c=>c.v>0).sort((a,b)=>b.v-a.v);
+  const total = byCat.reduce((s,c)=>s+c.v,0);
+  const R=44, C=2*Math.PI*R; let off=0, segs='';
+  byCat.forEach(c=>{
+    const frac = total? c.v/total : 0;
+    segs += '<circle r="'+R+'" cx="60" cy="60" fill="none" stroke="'+c.c+'" stroke-width="16" '+
+      'stroke-dasharray="'+(frac*C)+' '+(C)+'" stroke-dashoffset="'+(-off*C)+'" transform="rotate(-90 60 60)"/>';
+    off += frac;
+  });
+  $('donut').innerHTML = segs + '<text x="60" y="56" text-anchor="middle" font-size="11" fill="#6b7186">本月总支出</text>'+
+    '<text x="60" y="72" text-anchor="middle" font-size="15" font-weight="700" fill="#1f2333">¥'+fmt(total)+'</text>';
+  $('legend').innerHTML = byCat.map(c=>
+    '<div class="li"><span><i class="dot" style="background:'+c.c+'"></i>'+c.ico+' '+c.n+'</span>'+
+    '<span>¥'+fmt(c.v)+' · '+(total?Math.round(c.v/total*100):0)+'%</span></div>').join('') ||
+    '<div class="muted">暂无数据</div>';
+
+  // 超支诊断
+  const overs = CATS.map(c=>({...c, v: arr.filter(t=>t.cat===c.k).reduce((s,t)=>s+t.amt,0), b: catBudget(c.k,CUR)}))
+                     .map(c=>({...c, over: c.v-c.b}))
+                     .filter(c=>c.over>0).sort((a,b)=>b.over-a.over);
+  $('overBox').innerHTML = overs.length ? overs.map(c=>{
+    const n = arr.filter(t=>t.cat===c.k).length;
+    return '<div class="over-item"><span style="font-size:20px">'+c.ico+'</span>'+
+      '<div style="flex:1"><b>'+c.n+'</b> <span class="muted">'+n+' 笔 · 预算 ¥'+fmt(c.b)+'</span><br>'+
+      '<span class="muted">超了 ¥'+fmt(c.over)+'（'+Math.round(c.over/c.b*100)+'%）</span></div>'+
+      '<span class="badge bad">超支</span></div>';
+  }).join('') : '<div class="empty" style="padding:16px 0">暂无超支项，各分类都在预算内 ✅</div>';
+}
+
+/* ================= 省钱方案 & 下月规划 ================= */
+const TIPS = {
+  food:   {em:'🍱', t:'外卖换食堂', d:'每周把 3 次外卖改成食堂，一学期省下一部新手机', rate:.35},
+  trans:  {em:'🚲', t:'短途骑行/公交', d:'3 公里内骑车或坐公交，打车费一年能省上千', rate:.4},
+  study:  {em:'📚', t:'先买必需教材', d:'资料优先找电子版/图书馆/学长二手，避免冲动囤书', rate:.2},
+  fun:    {em:'🎮', t:'娱乐限额制', d:'游戏充值、视频会员设固定额度，到期再充', rate:.3},
+  shop:   {em:'🛒', t:'购物车冷静 24 小时', d:'想买的先放购物车睡一晚，第二天还想要再买', rate:.3},
+  social: {em:'🍻', t:'聚餐改 AA / 减频', d:'每月留 1-2 次高质量聚会，其余改成打球散步', rate:.25},
+  daily:  {em:'🧴', t:'囤货看单价', d:'纸巾洗衣液等大促囤货，比零买省 30%', rate:.15},
+  other:  {em:'🔍', t:'查清这笔钱', d:'"其他"类占比高往往是记不清的小钱，记细一点就能省', rate:.2},
+};
+function renderPlan(){
+  const arr = monthTxns(CUR);
+  const overs = CATS.map(c=>({...c, v: arr.filter(t=>t.cat===c.k).reduce((s,t)=>s+t.amt,0), b: catBudget(c.k,CUR)}))
+                    .filter(c=>c.v > c.b*0.85)
+                    .sort((a,b)=>(b.v-b.b)-(a.v-a.b)).slice(0,4);
+  let html='', saveSum=0;
+  overs.forEach(c=>{
+    const tip = TIPS[c.k], est = Math.round((c.v-c.b>0 ? c.v-c.b : c.v*tip.rate*.3) );
+    saveSum += Math.max(20, est);
+    html += '<div class="tip"><span class="em">'+tip.em+'</span><div style="flex:1"><b>'+tip.t+'</b>'+
+      '<div class="muted">'+tip.d+'</div><div class="muted" style="color:#0a8f5f">对应「'+c.n+'」本月 ¥'+fmt(c.v)+
+      (c.v>c.b? ' · 已超 ¥'+fmt(c.v-c.b):'')+' → 预计月省 ¥'+Math.max(20,est)+'</div></div></div>';
+  });
+  $('tipsBox').innerHTML = html || '<div class="empty" style="padding:14px 0">本月消费很克制，保持！可以看看下月规划 🎯</div>';
+  $('saveTotal').textContent = '¥'+fmt(saveSum);
+
+  // 下月规划（智能推荐 / 自定义）
+  renderPlanTable();
+}
+
+/* 生成合理的下月分类预算推荐：
+   以分类权重为基准，参考本月实际花费微调，单类限制在总预算的 3%~45%，总额=总预算 */
+function recommendBudgets(){
+  const total = DB.settings.budget;
+  const arr = monthTxns(CUR);
+  const spent = {};
+  CATS.forEach(c=>{ spent[c.k] = arr.filter(t=>t.cat===c.k).reduce((s,t)=>s+t.amt,0); });
+  const spentTotal = CATS.reduce((s,c)=>s+spent[c.k],0);
+  const wSum = CATS.reduce((s,c)=>s+c.w,0);   // 权重合计=100
+  const tw = {};
+  CATS.forEach(c=>{
+    const base = c.w / wSum;                          // 权重基准占比
+    const actual = spentTotal>0 ? spent[c.k]/spentTotal : base; // 本月实际占比
+    tw[c.k] = base*0.6 + actual*0.4;                  // 6 成基准 + 4 成本月
+  });
+  // 水填充分配：每类先保底 3%，再按权重分剩余，单类封顶 45%，超出回流其它类
+  const lo = Math.min(0.03*total, total/CATS.length*0.6), hi = 0.45*total;
+  const cb = {};
+  CATS.forEach(c=>{ cb[c.k] = lo; });
+  let remain = total - lo*CATS.length;
+  const capped = {};
+  for(let it=0; it<CATS.length; it++){
+    const open = CATS.filter(c=>!capped[c.k]);
+    if(!open.length || remain<=0) break;
+    const sumW = open.reduce((s,c)=>s+tw[c.k],0);
+    let anyCap = false;
+    open.forEach(c=>{
+      let add = sumW>0 ? remain*tw[c.k]/sumW : remain/open.length;
+      if(cb[c.k]+add > hi){ add = hi-cb[c.k]; capped[c.k]=true; anyCap=true; }
+      cb[c.k] += add;
+    });
+    remain = total - CATS.reduce((s,c)=>s+cb[c.k],0);
+    if(!anyCap) break;
+  }
+  // 取整到 10，舍入差额补给餐饮（通常是最大类）
+  let acc = 0;
+  CATS.forEach(c=>{ if(c.k!=='food'){ cb[c.k]=Math.round(cb[c.k]/10)*10; acc+=cb[c.k]; } });
+  cb.food = Math.max(0, total-acc);
+  return cb;
+}
+let planDraft = null;   // 当前规划表里的草稿值（可编辑）
+
+function renderPlanTable(){
+  const arr = monthTxns(CUR);
+  if(!planDraft){
+    // 优先沿用已应用的分类预算，否则给一份新的智能推荐
+    planDraft = DB.settings.catBudgets ? {...DB.settings.catBudgets} : recommendBudgets();
+  }
+  let rows = '<tr><th>分类</th><th>本月已花</th><th>下月预算（¥）</th></tr>';
+  CATS.forEach(c=>{
+    const v = arr.filter(t=>t.cat===c.k).reduce((s,t)=>s+t.amt,0);
+    const b = catBudget(c.k,CUR);
+    rows += '<tr><td>'+c.ico+' '+c.n+(v>b?' <span class="badge bad">超</span>':'')+'</td>'+
+      '<td class="muted">¥'+fmt(v)+'</td>'+
+      '<td><input class="plan-in" type="number" min="0" step="10" value="'+planDraft[c.k]+'" data-k="'+c.k+'" oninput="onPlanInput()" aria-label="'+c.n+'下月预算"></td></tr>';
+  });
+  $('planTable').innerHTML = rows;
+  updatePlanTotal();
+}
+function onPlanInput(){
+  document.querySelectorAll('.plan-in').forEach(inp=>{
+    planDraft[inp.dataset.k] = Math.max(0, parseFloat(inp.value)||0);
+  });
+  updatePlanTotal();
+}
+function updatePlanTotal(){
+  const sum = CATS.reduce((s,c)=>s+(planDraft[c.k]||0),0);
+  const budget = DB.settings.budget;
+  $('planTotalVal').textContent = '¥'+fmt(sum);
+  const box = $('planTotal');
+  box.classList.toggle('over', sum>budget);
+  box.querySelector('span').textContent = sum>budget
+    ? ('超出总预算 ¥'+fmt(sum-budget)+' · 建议调低')
+    : (sum<budget ? ('低于总预算 ¥'+fmt(budget-sum)+' · 可调高') : '合计月预算 ✓ 刚好');
+}
+function resetPlanRecommend(){
+  planDraft = recommendBudgets();
+  renderPlanTable();
+  toast('🤖 已生成一版均衡推荐，可按喜好微调');
+}
+function applyPlan(){
+  onPlanInput();
+  const cb = {...planDraft};
+  const total = CATS.reduce((s,c)=>s+(cb[c.k]||0),0);
+  if(total<=0){ toast('请至少给一个分类设置预算'); return; }
+  DB.settings.catBudgets = cb; DB.settings.budget = total; save();
+  renderAll(); toast('✅ 下月预算已应用，总预算 ¥'+fmt(total));
+}
+
+/* ================= 桌面卡片 ================= */
+function renderWidget(){
+  const budget=DB.settings.budget, spent=spentOf(CUR), left=Math.max(0,budget-spent);
+  $('wBal').textContent='¥'+fmt(left);
+  $('wToday').textContent='¥'+fmt(todaySpent());
+  $('wWarn').textContent=fmt(DB.settings.warn);
+  $('wDate').textContent=(NOW.getMonth()+1)+'月'+NOW.getDate()+'日';
+  $('wBar').style.width=Math.min(100,left/budget*100)+'%';
+}
+
+/* ================= 记账 & 拦截 ================= */
+let selCat='food', pendingTxn=null, cdTimer=null;
+(function initCats(){
+  $('catGrid').innerHTML = CATS.map((c,i)=>
+    '<div class="cat'+(i===0?' on':'')+'" data-k="'+c.k+'" onclick="pickCat(this)"><div class="ico">'+c.ico+'</div><div class="nm">'+c.n+'</div></div>').join('');
+})();
+function pickCat(el){ document.querySelectorAll('.cat').forEach(e=>e.classList.remove('on'));
+  el.classList.add('on'); selCat=el.dataset.k; }
+
+function onSave(){
+  const amt = parseFloat($('amt').value);
+  if(!amt || amt<=0){ toast('请先输入金额'); return; }
+  // 金额随意填写：不再触发大额拦截，多少都直接记
+  const txn = { id: mkey(NOW)+'-'+Date.now(), day:dkey(NOW), amt, cat:selCat, note:$('note').value.trim() };
+  commit(txn);
+}
+function commit(txn){
+  DB.txns.push(txn); save();
+  $('amt').value=''; $('note').value='';
+  renderAll();
+  const b=$('hBal'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+  celebrate(70); checkNewAchievements();
+  toast('✅ 已记 ¥'+fmt(txn.amt)+' · '+PRAISE[Math.floor(Math.random()*PRAISE.length)]);
+}
+function giveUp(){
+  clearInterval(cdTimer); $('mask').classList.remove('show'); pendingTxn=null;
+  $('amt').value='';
+  DB.settings.calm = (DB.settings.calm||0)+1; save();
+  renderGrowth(); checkNewAchievements(); celebrate(50);
+  toast('👍 理智消费 +1！搭子为你原地鼓掌，小金库含泪感谢 🐷');
+}
+function forcePass(){
+  if($('btnPass').disabled) return;
+  if(!$('reason').value.trim()){ toast('必须填写这笔钱的用途'); return; }
+  clearInterval(cdTimer); $('mask').classList.remove('show');
+  if(pendingTxn){ pendingTxn.note = pendingTxn.note || $('reason').value.trim(); commit(pendingTxn); pendingTxn=null; }
+}
+
+/* ================= 补签（补记旧账） ================= */
+const MAKEUP_MAX_BACK = 60;   // 快捷列表：最近 60 天内漏记的日子
+const MAKEUP_MIN_DATE = '2020-01-01';  // 日期选择器可挑的最早一天
+let mkDay = null, mkCat = 'food';
+
+/* 最近 N 天内没有记账记录的日子，最近优先（用于快捷选择） */
+function makeupCandidates(){
+  const days = new Set(DB.txns.map(t=>t.day));
+  const out = [];
+  for(let i=1; i<=MAKEUP_MAX_BACK; i++){
+    const d = new Date(NOW); d.setDate(d.getDate()-i);
+    const dk = dkey(d);
+    if(!days.has(dk)) out.push({dk, d});
+  }
+  return out;                                  // 已是最近优先
+}
+function renderMakeupHint(){
+  const n = makeupCandidates().length;
+  $('makeupHint').textContent = n
+    ? ('发现 '+n+' 天漏记，补上就能把连续记账接回来 🔥')
+    : '想补哪天都可以，点这里自由挑选日期 📅';
+}
+function openMakeup(){
+  const cand = makeupCandidates();
+  const box = $('mkDays');
+  mkDay = null; mkCat = selCat || 'food';
+  $('mkAmt').value=''; $('mkNote').value='';
+  // 日期选择器：最早到 2020-01-01，最晚到昨天（今天用正常记账）
+  const yesterday = new Date(NOW); yesterday.setDate(yesterday.getDate()-1);
+  const dt = $('mkDate');
+  dt.min = MAKEUP_MIN_DATE; dt.max = dkey(yesterday); dt.value = '';
+  $('mkSave').disabled = false;
+  if(!cand.length){
+    box.innerHTML = '<div class="mk-none">最近没有漏记的日子，如需补其它日期可在上方直接挑选 📅</div>';
+  }else{
+    const wk = ['日','一','二','三','四','五','六'];
+    box.innerHTML = cand.slice(0,30).map(x=>
+      '<div class="mk-day" data-dk="'+x.dk+'" onclick="pickMakeupDay(this)">'+
+      '<span class="wd">周'+wk[x.d.getDay()]+'</span>'+(x.d.getMonth()+1)+'/'+x.d.getDate()+'</div>').join('');
+  }
+  $('mkCats').innerHTML = CATS.map(c=>
+    '<div class="mk-cat'+(c.k===mkCat?' on':'')+'" data-k="'+c.k+'" onclick="pickMakeupCat(this)">'+
+    '<span class="mi">'+c.ico+'</span>'+c.n+'</div>').join('');
+  $('makeupMask').classList.add('show');
+}
+function closeMakeup(){ $('makeupMask').classList.remove('show'); }
+function onPickDate(val){
+  if(!val){ mkDay = null; document.querySelectorAll('.mk-day').forEach(e=>e.classList.remove('on')); return; }
+  mkDay = val;
+  // 同步高亮：若快捷列表里有这一天则点亮
+  document.querySelectorAll('.mk-day').forEach(e=>e.classList.toggle('on', e.dataset.dk===val));
+}
+function pickMakeupDay(el){
+  document.querySelectorAll('.mk-day').forEach(e=>e.classList.remove('on'));
+  el.classList.add('on'); mkDay = el.dataset.dk;
+  $('mkDate').value = mkDay;   // 同步到日期选择器，方便看到完整日期
+}
+function pickMakeupCat(el){
+  document.querySelectorAll('.mk-cat').forEach(e=>e.classList.remove('on'));
+  el.classList.add('on'); mkCat = el.dataset.k;
+}
+function confirmMakeup(){
+  // 若用户只填了日期选择器，mkDay 已由 onPickDate 设置
+  if(!mkDay){ toast('请先在上方挑选日期，或点选漏记的日子'); return; }
+  if(mkDay > dkey(yesterdayOf(NOW))){ toast('只能补今天之前的日期'); return; }
+  const amt = parseFloat($('mkAmt').value);
+  if(!amt || amt<=0){ toast('请输入补签金额'); return; }
+  if(DB.txns.some(t=>t.day===mkDay)){ toast('这天已经有记录了，不用补签'); closeMakeup(); return; }
+  const txn = { id: mkDay+'-'+Date.now(), day: mkDay, amt, cat: mkCat, note: $('mkNote').value.trim() };
+  DB.txns.push(txn); save();
+  closeMakeup(); renderAll();
+  celebrate(70); checkNewAchievements();
+  toast('✅ 补签成功！'+mkDay+' 已接上，连续记账 +1 🔥');
+}
+function yesterdayOf(d){ const x=new Date(d); x.setDate(x.getDate()-1); return x; }
+
+/* ================= 设置 & 数据安全 ================= */
+function openSettings(){ $('sBudget').value=DB.settings.budget; $('sWarn').value=DB.settings.warn; $('setMask').classList.add('show'); }
+function closeSettings(){ $('setMask').classList.remove('show'); }
+function saveSettings(){
+  DB.settings.budget = parseFloat($('sBudget').value)||1500;
+  DB.settings.warn = parseFloat($('sWarn').value)||200;
+  save(); closeSettings(); renderAll(); toast('设置已保存');
+}
+function exportData(){
+  const blob = new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '钱搭子备份_'+mkey(NOW)+'.json'; a.click();
+  toast('📤 备份已下载，换手机小金库也不丢');
+}
+function importData(){
+  $('fileIn').onchange = e=>{
+    const f = e.target.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = ()=>{ try{
+        const d = JSON.parse(r.result);
+        if(!d.txns) throw 0;
+        DB = d; planDraft = null; save(); renderAll(); toast('📥 数据导入成功，共 '+DB.txns.length+' 笔');
+      }catch(err){ toast('文件格式不对，请选择备份的 .json'); } };
+    r.readAsText(f);
+  };
+  $('fileIn').click();
+}
+function clearAll(){
+  if(!confirm('确定清空全部账目数据？此操作不可恢复，建议先导出备份。')) return;
+  DB = { settings:{budget:1500, warn:200, catBudgets:null}, txns:[] }; planDraft = null; save(); renderAll(); toast('已清空');
+}
+
+renderAll();
+checkNewAchievements();
+</script>
+</body>
+</html>
